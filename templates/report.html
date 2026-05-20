@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>{{ styles | safe }}</style>
+  <script>{{ plotly_js | safe }}</script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">A 股策略回测报告</p>
+        <h1>{{ title }}</h1>
+      </div>
+      <div class="meta-block">
+        <span>{{ summary.symbol }}</span>
+        <span>{{ summary.entry_date }} 至 {{ summary.end_date }}</span>
+      </div>
+    </header>
+
+    <section class="metric-grid" aria-label="核心指标">
+      {% for item in summary_items %}
+      <article class="metric-card">
+        <span>{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </article>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>资金曲线</h2>
+      {{ chart_html.equity | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>收益率曲线</h2>
+      <p class="chart-note">蓝线为相对建仓金额收益率，绿线为持仓收益率。</p>
+      {{ chart_html.returns | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>回撤曲线</h2>
+      {{ chart_html.drawdown | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>价格与交易点</h2>
+      {{ chart_html.price | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>交易明细</h2>
+      <div class="table-wrap">{{ trades_table | safe }}</div>
+    </section>
+
+    <section class="panel">
+      <h2>每日持仓</h2>
+      <div class="table-wrap">{{ daily_table | safe }}</div>
+    </section>
+
+    <section class="panel assumption-panel">
+      <h2>成交假设与风险提示</h2>
+      <p>日线数据无法还原真实日内价格先后顺序。本报告采用固定成交假设：初始建仓按建仓日开盘价成交；优先检查最终目标价，触发后按目标价清仓；未触发清仓时，若最低价触及补仓价则按触发价补仓；补仓后若最高价触及 T 仓目标价则按目标价卖出。</p>
+      <p>本项目仅用于研究和回测，不构成投资建议。历史回测不代表未来收益。</p>
+    </section>
+  </main>
+</body>
+</html>

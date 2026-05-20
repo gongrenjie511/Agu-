@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 股策略回测看板</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  {% if plotly_js %}
+  <script>{{ plotly_js | safe }}</script>
+  {% endif %}
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">本地回测 Web App</p>
+        <h1>A 股底仓 + 正 T 策略看板</h1>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>回测参数</h2>
+      <form class="param-form" method="post">
+        {% for field in fields %}
+        <label>
+          <span>{{ field.label }}</span>
+          {% if field.type == "select" %}
+          <select name="{{ field.name }}">
+            {% for option in field.options %}
+            <option value="{{ option }}" {% if form[field.name] == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+          {% else %}
+          <input name="{{ field.name }}" type="{{ field.type }}" step="{{ field.step }}" value="{{ form[field.name] }}" {% if field.required is not defined or field.required %}required{% endif %}>
+          {% endif %}
+        </label>
+        {% endfor %}
+        <button type="submit">运行回测</button>
+      </form>
+      {% if error %}
+      <div class="error-box">{{ error }}</div>
+      {% endif %}
+    </section>
+
+    {% if summary %}
+    <section class="metric-grid" aria-label="核心指标">
+      {% for item in summary_items %}
+      <article class="metric-card">
+        <span>{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </article>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>资金曲线</h2>
+      {{ chart_html.equity | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>收益率曲线</h2>
+      <p class="chart-note">蓝线为相对建仓金额收益率，绿线为持仓收益率。</p>
+      {{ chart_html.returns | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>回撤曲线</h2>
+      {{ chart_html.drawdown | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>价格与交易点</h2>
+      {{ chart_html.price | safe }}
+    </section>
+
+    <section class="panel">
+      <h2>交易明细</h2>
+      <div class="table-wrap">{{ trades_table | safe }}</div>
+    </section>
+
+    <section class="panel">
+      <h2>每日持仓</h2>
+      <div class="table-wrap">{{ daily_table | safe }}</div>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
